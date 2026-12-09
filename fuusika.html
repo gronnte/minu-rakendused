@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Newtoni labor</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#d9f3ff,#e6e5ff);
+ color:#24354a;padding:20px
+}
+header{text-align:center;padding:15px}
+header h1{font-size:36px;color:#2479bd}
+.container{
+ max-width:850px;margin:20px auto;background:white;
+ padding:25px;border-radius:23px;
+ box-shadow:0 10px 35px #233c5a18
+}
+.stats{display:flex;justify-content:center;gap:15px;flex-wrap:wrap}
+.stat{background:#e6f4ff;padding:12px 20px;border-radius:13px;font-weight:bold}
+.laws{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:25px 0}
+.law{background:#eff8ff;padding:17px;border-radius:16px;border:1px solid #d5eaf7}
+.law h3{color:#2678b8}
+.emoji{font-size:35px}
+.law p{font-size:14px;line-height:1.5}
+.formula{text-align:center;font-size:27px;font-weight:bold;color:#287bc0;background:#e8f5ff;padding:15px;border-radius:13px}
+h2{text-align:center}
+#question{font-size:20px;font-weight:bold;margin:25px 0}
+.options{display:grid;gap:10px}
+.option{
+ background:#eaf4ff;color:#23486a;
+ border:2px solid transparent;border-radius:12px;
+ padding:15px;text-align:left;font-size:16px;
+ cursor:pointer
+}
+.option:hover{border-color:#4b9bd7}
+.option:disabled{cursor:default;opacity:.8}
+button{
+ padding:13px 20px;border:0;border-radius:12px;
+ font-size:16px;font-weight:bold;cursor:pointer
+}
+.main{background:#287ec1;color:white}
+.secondary{background:#e8eef5;color:#33465b}
+button:disabled{opacity:.5;cursor:default}
+#feedback{margin-top:15px;min-height:60px;padding:15px;background:#f0f5fa;border-radius:12px}
+.controls{display:flex;justify-content:space-between;gap:10px;margin-top:15px;flex-wrap:wrap}
+.progress{height:10px;background:#e5edf4;border-radius:10px;overflow:hidden}
+#bar{height:100%;width:0;background:#2783c7}
+footer{text-align:center;color:#687b8c;margin:25px}
+@media(max-width:650px){
+ .laws{grid-template-columns:1fr}
+ .container{padding:17px}
+ header h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚛ Newtoni labor</h1>
+<p>Avasta Newtoni kolm liikumisseadust!</p>
+</header>
+
+<div class="container">
+
+<div class="stats">
+<div class="stat">⭐ Punktid: <span id="score">0</span></div>
+<div class="stat">🏆 Rekord: <span id="best">0</span></div>
+</div>
+
+<h2>📚 Õpi Newtoni seadusi</h2>
+
+<div class="laws">
+<div class="law">
+<div class="emoji">🛹</div>
+<h3>I seadus – Inertsiseadus</h3>
+<p>Keha püsib paigal või liigub ühtlaselt sirgjooneliselt, kui resultantjõud on null.</p>
+<p><b>Näide:</b> Bussis seistes liigub keha bussi pidurdamisel ettepoole, sest keha püüab säilitada oma liikumist.</p>
+</div>
+
+<div class="law">
+<div class="emoji">🚀</div>
+<h3>II seadus – Dünaamika seadus</h3>
+<p>Keha kiirendus sõltub sellele mõjuvast jõust ja keha massist.</p>
+<div class="formula">F = m · a</div>
+<p><b>F</b> – jõud (N)<br>
+<b>m</b> – mass (kg)<br>
+<b>a</b> – kiirendus (m/s²)</p>
+</div>
+
+<div class="law">
+<div class="emoji">🎈</div>
+<h3>III seadus – Mõju ja vastumõju</h3>
+<p>Iga mõju korral tekib sama suur, kuid vastassuunaline vastumõju.</p>
+<p><b>Näide:</b> Ujudes lükkad vett tahapoole ja vesi lükkab sind edasi.</p>
+</div>
+</div>
+
+<hr>
+
+<h2>🧠 Teadmiste kontroll</h2>
+<p style="text-align:center">Vasta üheksale küsimusele ja saa füüsika meistriks!</p>
+
+<div class="progress"><div id="bar"></div></div>
+
+<p id="count" style="text-align:center">Küsimus 1/9</p>
+
+<div id="question"></div>
+<div class="options" id="options"></div>
+
+<div id="feedback" aria-live="polite">
+Vali õige vastus!
+</div>
+
+<div class="controls">
+<button class="secondary" onclick="restart()">🔄 Alusta uuesti</button>
+<button class="main" id="next" onclick="nextQuestion()" disabled>
+Järgmine →
+</button>
+</div>
+
+</div>
+
+<footer>Newtoni labor © Füüsika õppemäng</footer>
+
+<script>
+
+const questions=[
+{
+q:"1. Milline väide kirjeldab Newtoni esimest seadust?",
+a:[
+"Keha kiirus muutub alati.",
+"Kui resultantjõud on null, püsib keha paigal või liigub ühtlaselt sirgjooneliselt.",
+"Iga jõud tekitab soojust."
+],
+correct:1,
+explain:"See on inertsiseadus. Kui resultantjõud on null, siis keha liikumisolek ei muutu."
+},
+{
+q:"2. Mis on Newtoni teise seaduse valem?",
+a:["F = m · a","v = s · t","m = F · a"],
+correct:0,
+explain:"Jõud võrdub massi ja kiirenduse korrutisega."
+},
+{
+q:"3. Millises ühikus mõõdetakse jõudu?",
+a:["Kilogramm (kg)","Meeter (m)","Njuuton (N)"],
+correct:2,
+explain:"Jõu mõõtühik on njuuton, tähisega N."
+},
+{
+q:"4. Mida ütleb Newtoni kolmas seadus?",
+a:[
+"Suurem keha võidab alati.",
+"Mõju ja vastumõju on võrdsed ning vastassuunalised.",
+"Liikumiseks pole jõudu vaja."
+],
+correct:1,
+explain:"Mõju ja vastumõju on sama suured, kuid vastassuunalised jõud, mis mõjuvad eri kehadele."
+},
+{
+q:"5. Kui sama massiga kehale mõjub kaks korda suurem jõud, siis kiirendus...",
+a:["Kahekordistub","Poolitub","Ei muutu"],
+correct:0,
+explain:"F = m · a. Kui mass ei muutu, suureneb kiirendus jõuga samas suhtes."
+},
+{
+q:"6. Miks liigub bussist alustamisel reisija keha tahapoole?",
+a:["Inertsuse tõttu","Raskusjõu kadumise tõttu","Õhutakistuse tõttu"],
+correct:0,
+explain:"Reisija keha püüab säilitada oma esialgset paigalseisu."
+},
+{
+q:"7. Keha mass on 2 kg ja kiirendus 3 m/s². Kui suur on jõud?",
+a:["1,5 N","5 N","6 N"],
+correct:2,
+explain:"F = m · a = 2 · 3 = 6 N."
+},
+{
+q:"8. Kui ujud ja lükkad vett tahapoole, mis juhtub?",
+a:["Vesi lükkab sind edasi.","Vesi kaob ära.","Sinu mass muutub."],
+correct:0,
+explain:"Sina mõjutad vett tahapoole ja vesi mõjutab sind vastassuunas edasi."
+},
+{
+q:"9. Kas Newtoni kolmanda seaduse jõupaarid mõjuvad samale kehale?",
+a:[
+"Jah, alati.",
+"Ei, need mõjuvad eri kehadele.",
+"Ainult siis, kui keha seisab."
+],
+correct:1,
+explain:"Mõju ja vastumõju mõjuvad alati kahele erinevale kehale."
+}
+];
+
+let index=0;
+let score=0;
+let answered=false;
+
+let best=Number(localStorage.getItem("physicsBest")||0);
+document.getElementById("best").textContent=best;
+
+function render(){
+
+ answered=false;
+
+ let q=questions[index];
+
+ document.getElementById("count").textContent=
+ "Küsimus "+(index+1)+"/"+questions.length;
+
+ document.getElementById("bar").style.width=
+ (index/questions.length*100)+"%";
+
+ document.getElementById("question").textContent=q.q;
+
+ document.getElementById("feedback").textContent=
+ "Vali üks õige vastus!";
+
+ document.getElementById("feedback").style.background="#f0f5fa";
+
+ document.getElementById("next").disabled=true;
+
+ let area=document.getElementById("options");
+ area.innerHTML="";
+
+ q.a.forEach((answer,i)=>{
+
+  let button=document.createElement("button");
+
+  button.className="option";
+  button.textContent=answer;
+
+  button.onclick=()=>checkAnswer(i,button);
+
+  area.appendChild(button);
+
+ });
+
+}
+
+function checkAnswer(selected,button){
+
+ if(answered)return;
+
+ answered=true;
+
+ let q=questions[index];
+
+ document.querySelectorAll(".option").forEach(b=>{
+  b.disabled=true;
+ });
+
+ if(selected===q.correct){
+
+  score++;
+
+  document.getElementById("feedback").textContent=
+  "🎉 Õige vastus! "+q.explain;
+
+  document.getElementById("feedback").style.background="#dff8e8";
+
+  button.style.background="#c8f2d6";
+
+ }else{
+
+  document.getElementById("feedback").textContent=
+  "❌ Vale vastus. "+q.explain+
+  " Õige vastus: "+q.a[q.correct];
+
+  document.getElementById("feedback").style.background="#ffe9e5";
+
+  document.querySelectorAll(".option")[q.correct].style.background="#c8f2d6";
+
+ }
+
+ document.getElementById("score").textContent=score;
+
+ if(score>best){
+  best=score;
+  localStorage.setItem("physicsBest",best);
+  document.getElementById("best").textContent=best;
+ }
+
+ document.getElementById("next").disabled=false;
+
+}
+
+function nextQuestion(){
+
+ if(index<questions.length-1){
+
+  index++;
+  render();
+
+ }else{
+
+  finish();
+
+ }
+
+}
+
+function finish(){
+
+ document.getElementById("question").textContent=
+ score>=7?"🏆 Palju õnne!":"👏 Tubli töö!";
+
+ document.getElementById("options").innerHTML="";
+
+ document.getElementById("feedback").textContent=
+ "Sinu tulemus: "+score+"/9. "+
+ (score>=7
+ ?"Sa oled Newtoni labori meister! Väga tubli!"
+ :"Korda Newtoni seadusi ja proovi uuesti!");
+
+ document.getElementById("bar").style.width="100%";
+
+ document.getElementById("next").disabled=true;
+
+}
+
+function restart(){
+
+ index=0;
+ score=0;
+
+ document.getElementById("score").textContent=0;
+
+ render();
+
+}
+
+render();
+
+</script>
+</body>
+</html>

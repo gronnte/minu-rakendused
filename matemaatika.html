@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VõrrandiVõlur</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#e8ddff,#dff4ff);
+ color:#292344;min-height:100vh;padding:20px
+}
+header{text-align:center;padding:15px}
+header h1{font-size:36px;color:#7045d5}
+header p{color:#655c7b}
+.container{
+ max-width:750px;margin:20px auto;background:white;
+ padding:30px;border-radius:25px;
+ box-shadow:0 10px 35px #493b6b22
+}
+.stats{display:flex;justify-content:space-around;flex-wrap:wrap;gap:10px}
+.stat{background:#f0eaff;padding:12px 20px;border-radius:15px;font-weight:bold}
+.progress{height:12px;background:#eee;border-radius:10px;margin:20px 0;overflow:hidden}
+#progress{height:100%;width:0;background:#8058e8;transition:.3s}
+h2{text-align:center}
+#level{text-align:center;color:#8058e8;font-weight:bold}
+#question{text-align:center;font-size:36px;font-weight:bold;margin:35px 0;color:#6242bd}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{
+ border:0;border-radius:13px;padding:15px;
+ font-size:17px;font-weight:bold;cursor:pointer;
+ transition:.2s
+}
+.answer{background:#eee8ff;color:#49357f}
+.answer:hover{background:#d9cbff;transform:scale(1.02)}
+button:disabled{opacity:.6;cursor:default}
+.main{background:#7952df;color:white}
+.secondary{background:#e8e4f2;color:#39334a}
+#message{min-height:55px;text-align:center;padding:15px;margin-top:15px;border-radius:12px;background:#f6f3fc}
+.controls{display:flex;justify-content:space-between;gap:10px;margin-top:15px;flex-wrap:wrap}
+#levels{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:20px}
+.level{padding:9px 14px;border-radius:10px;background:#eee8ff}
+.level.active{background:#7952df;color:white}
+.level.done{background:#c9f3dc;color:#17623a}
+footer{text-align:center;margin:25px;color:#655c7b}
+@media(max-width:500px){
+ .container{padding:18px}
+ .answers{grid-template-columns:1fr}
+ header h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>✨ VõrrandiVõlur</h1>
+<p>Õpi matemaatikat ja saa võrrandite meistriks!</p>
+</header>
+
+<div class="container">
+<div class="stats">
+<div class="stat">⭐ Punktid: <span id="score">0</span></div>
+<div class="stat">🏆 Rekord: <span id="best">0</span></div>
+<div class="stat">🔥 Õiged: <span id="correct">0</span></div>
+</div>
+
+<p id="level">Tase 1: Algaja</p>
+<div class="progress"><div id="progress"></div></div>
+
+<h2>Leia õige vastus!</h2>
+<div id="question">x + 3 = 8</div>
+
+<div class="answers" id="answers"></div>
+
+<div id="message">Vali õige vastus. Vajadusel kasuta vihjet!</div>
+
+<div class="controls">
+<button class="secondary" onclick="hint()">💡 Vihje</button>
+<button class="main" id="next" onclick="nextQuestion()" disabled>Järgmine →</button>
+</div>
+
+<h3 style="text-align:center">Sinu tasemed</h3>
+<div id="levels"></div>
+</div>
+
+<footer>VõrrandiVõlur © Matemaatika õppemäng</footer>
+
+<script>
+const tasks = [
+[
+["x + 3 = 8",5,"Lahuta mõlemalt poolelt 3."],
+["x - 4 = 6",10,"Liida mõlemale poolele 4."],
+["x + 7 = 12",5,"Lahuta 7."],
+["x - 2 = 9",11,"Liida 2."],
+["x + 6 = 14",8,"Lahuta 6."]
+],
+[
+["2x = 14",7,"Jaga mõlemad pooled 2-ga."],
+["3x = 21",7,"Jaga 3-ga."],
+["x / 4 = 3",12,"Korruta 4-ga."],
+["5x = 35",7,"Jaga 5-ga."],
+["x / 3 = 6",18,"Korruta 3-ga."]
+],
+[
+["2x + 3 = 13",5,"Lahuta 3, siis jaga 2-ga."],
+["3x - 2 = 13",5,"Liida 2, siis jaga 3-ga."],
+["4x + 1 = 17",4,"Lahuta 1 ja jaga 4-ga."],
+["2x - 5 = 9",7,"Liida 5 ja jaga 2-ga."],
+["5x + 4 = 29",5,"Lahuta 4 ja jaga 5-ga."]
+],
+[
+["2(x + 3) = 16",5,"Jaga 2-ga ja lahuta 3."],
+["3(x - 2) = 12",6,"Jaga 3-ga ja liida 2."],
+["4(x + 1) = 20",4,"Jaga 4-ga ja lahuta 1."],
+["2(x - 4) = 10",9,"Jaga 2-ga ja liida 4."],
+["5(x + 2) = 35",5,"Jaga 5-ga ja lahuta 2."]
+],
+[
+["3x + 7 = 2x + 12",5,"Too x-id ühele poole."],
+["5x - 4 = 3x + 8",6,"Lahuta 3x."],
+["4x + 2 = 2x + 12",5,"Lahuta 2x ja 2."],
+["6x - 5 = 4x + 9",7,"Lahuta 4x ja liida 5."],
+["7x + 1 = 5x + 11",5,"Lahuta 5x ja 1."]
+],
+[
+["(x + 4) / 2 = 6",8,"Korruta 2-ga ja lahuta 4."],
+["(2x - 3) / 5 = 3",9,"Korruta 5-ga ja liida 3."],
+["(3x + 6) / 3 = 7",5,"Korruta 3-ga ja lahuta 6."],
+["(x - 5) / 4 = 2",13,"Korruta 4-ga ja liida 5."],
+["(4x + 8) / 2 = 16",6,"Korruta 2-ga ja lahuta 8."]
+],
+[
+["2(3x - 1) = 4x + 10",6,"Ava sulud ja koonda liikmed."],
+["3(x + 2) = 2x + 11",5,"Ava sulud ja lahuta 2x."],
+["5(x - 1) = 3x + 9",7,"Ava sulud ja koonda x-id."],
+["4(2x + 1) = 6x + 18",7,"Ava sulud ja koonda liikmed."],
+["3(2x - 4) = 4x + 2",7,"Ava sulud ja koonda liikmed."]
+]
+];
+
+const names=[
+"Algaja","Harjutaja","Uurija","Mõtleja",
+"Meister","Geenius","Võrrandivõlur"
+];
+
+let level=0,index=0,score=0,correct=0;
+let completed=[];
+let usedHint=false;
+let startTime=Date.now();
+let best=Number(localStorage.getItem("mathBest")||0);
+
+document.getElementById("best").textContent=best;
+
+function render(){
+ let task=tasks[level][index];
+
+ document.getElementById("level").textContent=
+ "Tase "+(level+1)+": "+names[level];
+
+ document.getElementById("question").textContent=task[0];
+
+ document.getElementById("progress").style.width=
+ ((index/5)*100)+"%";
+
+ document.getElementById("message").textContent=
+ "Vali õige vastus!";
+
+ document.getElementById("next").disabled=true;
+ usedHint=false;
+ startTime=Date.now();
+
+ let options=[
+ task[1],
+ task[1]+2,
+ task[1]-3,
+ task[1]+5
+ ];
+
+ options=[...new Set(options)];
+ while(options.length<4) options.push(task[1]+options.length+3);
+ options.sort(()=>Math.random()-.5);
+
+ let area=document.getElementById("answers");
+ area.innerHTML="";
+
+ options.forEach(value=>{
+  let button=document.createElement("button");
+  button.className="answer";
+  button.textContent="x = "+value;
+  button.onclick=()=>check(value,button);
+  area.appendChild(button);
+ });
+
+ drawLevels();
+}
+
+function check(value,button){
+ if(!document.getElementById("next").disabled) return;
+
+ let answer=tasks[level][index][1];
+ document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+
+ if(value===answer){
+  correct++;
+  let seconds=(Date.now()-startTime)/1000;
+  let points=10+(seconds<8?20:seconds<15?10:0);
+  if(!usedHint) points+=5;
+  score+=points;
+
+  document.getElementById("message").textContent=
+  "🎉 Õige vastus! +"+points+" punkti!";
+  document.getElementById("message").style.background="#dff8e9";
+  button.style.background="#b9efd0";
+
+  if(score>best){
+   best=score;
+   localStorage.setItem("mathBest",best);
+  }
+ }else{
+  document.getElementById("message").textContent=
+  "❌ Õige vastus oli x = "+answer+". Proovi järgmises ülesandes!";
+  document.getElementById("message").style.background="#ffe6e6";
+ }
+
+ document.getElementById("score").textContent=score;
+ document.getElementById("best").textContent=best;
+ document.getElementById("correct").textContent=correct;
+ document.getElementById("next").disabled=false;
+}
+
+function hint(){
+ usedHint=true;
+ document.getElementById("message").textContent=
+ "💡 "+tasks[level][index][2];
+}
+
+function nextQuestion(){
+ if(index<4){
+  index++;
+ }else{
+  completed.push(level);
+  if(level<6){
+   level++;
+   index=0;
+   alert("Tubli! Järgmine tase on avatud!");
+  }else{
+   document.getElementById("question").textContent="🏆 Palju õnne!";
+   document.getElementById("answers").innerHTML="";
+   document.getElementById("message").textContent=
+   "Läbisid kõik 7 taset! Sinu punktid: "+score;
+   document.getElementById("next").disabled=true;
+   document.getElementById("progress").style.width="100%";
+   drawLevels();
+   return;
+  }
+ }
+ render();
+}
+
+function drawLevels(){
+ let area=document.getElementById("levels");
+ area.innerHTML="";
+ for(let i=0;i<7;i++){
+  let el=document.createElement("div");
+  el.className="level";
+  if(i===level)el.classList.add("active");
+  if(completed.includes(i))el.classList.add("done");
+  el.textContent="Tase "+(i+1);
+  area.appendChild(el);
+ }
+}
+
+render();
+</script>
+</body>
+</html>
